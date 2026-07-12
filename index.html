@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Szabadliget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+  /* ============ TOKENS ============ */
+  :root{
+    --bg: #0a0713;
+    --bg-2: #0f0a1c;
+    --surface: #15101f;
+    --surface-2: #1b1428;
+    --line: rgba(168, 148, 210, 0.14);
+    --line-strong: rgba(168, 148, 210, 0.28);
+
+    --ink: #f3eefb;
+    --ink-dim: #b6a8cf;
+    --ink-faint: #7c6d97;
+
+    --violet: #8b5cf6;
+    --violet-deep: #5b21b6;
+    --violet-glow: rgba(139, 92, 246, 0.35);
+
+    --blue: #3d8bfd;
+    --red: #ef4444;
+    --amber: #d4a256;
+
+    --radius: 3px;
+    --disp: 'Rajdhani', sans-serif;
+    --body: 'Manrope', sans-serif;
+    --mono: 'JetBrains Mono', monospace;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+
+  html{scroll-behavior:smooth;}
+
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  a{color:inherit;}
+
+  ::selection{ background: var(--violet-glow); color:#fff; }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior:auto !important;}
+  }
+
+  /* faint noise/grain overlay for a "case file" texture */
+  .grain{
+    position: fixed; inset:0; pointer-events:none; z-index: 2; opacity: 0.05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .wrap{ max-width: 1140px; margin:0 auto; padding: 0 28px; }
+
+  /* ============ NAV ============ */
+  header.nav{
+    position: sticky; top:0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(10,7,19,0.72);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner{
+    max-width:1140px; margin:0 auto; padding: 18px 28px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  .brand{ display:flex; align-items:baseline; gap:8px; font-family: var(--disp); font-weight:700; letter-spacing: 0.14em; font-size: 1.15rem; }
+  .brand-mark{ color: var(--violet); font-family: var(--mono); font-weight:500; font-size: 0.9rem; letter-spacing:0; }
+  nav.links{ display:flex; gap: 30px; font-size:0.86rem; letter-spacing:0.04em; color: var(--ink-dim); }
+  nav.links a{ text-decoration:none; position:relative; padding: 4px 0; transition: color .2s; }
+  nav.links a:hover, nav.links a:focus-visible{ color: var(--ink); }
+  nav.links a::after{
+    content:''; position:absolute; left:0; bottom:-2px; width:0; height:1px; background: var(--violet); transition: width .25s;
+  }
+  nav.links a:hover::after{ width:100%; }
+  @media (max-width: 760px){ nav.links{ display:none; } }
+
+  /* ============ HERO ============ */
+  .hero{ position:relative; padding: 108px 0 90px; overflow:hidden; }
+  .eyebrow{
+    display:inline-flex; align-items:center; gap:10px; font-family: var(--mono); font-size:0.72rem; letter-spacing: 0.22em;
+    text-transform: uppercase; color: var(--violet); margin-bottom: 26px;
+  }
+  .eyebrow::before{ content:''; width:26px; height:1px; background: var(--violet); }
+
+  h1.title{
+    font-family: var(--disp); font-weight:700; letter-spacing: 0.01em;
+    font-size: clamp(2.6rem, 6vw, 4.6rem); line-height: 1.02; max-width: 800px;
+    text-transform: uppercase;
+  }
+  h1.title .accent{ color: var(--violet); }
+
+  .lede{ margin-top: 26px; max-width: 640px; color: var(--ink-dim); font-size: 1.06rem; }
+
+  .hero-cta{ margin-top: 40px; display:flex; gap:16px; flex-wrap:wrap; }
+
+  .btn{
+    font-family: var(--disp); font-weight:600; letter-spacing:0.06em; text-transform: uppercase; font-size:0.86rem;
+    padding: 14px 26px; border-radius: var(--radius); cursor:pointer; border:1px solid transparent;
+    display:inline-flex; align-items:center; gap:10px; text-decoration:none; transition: transform .15s, box-shadow .2s, background .2s;
+  }
+  .btn-primary{ background: var(--violet-deep); color:#fff; border-color: var(--violet-deep); }
+  .btn-primary:hover{ background: var(--violet); border-color: var(--violet); }
+  .btn-ghost{ border-color: var(--line-strong); color: var(--ink); background: transparent; }
+  .btn-ghost:hover{ border-color: var(--violet); color: var(--violet); }
+  .btn:focus-visible{ outline: 2px solid var(--violet); outline-offset:3px; }
+
+  /* stat strip */
+  .stats{
+    margin-top: 78px; display:grid; grid-template-columns: repeat(3,1fr); border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .stat{ padding: 26px 20px; border-right: 1px solid var(--line); }
+  .stat:last-child{ border-right:none; }
+  .stat .num{ font-family: var(--disp); font-size: 2.1rem; font-weight:700; color:var(--ink); }
+  .stat .num span{ color: var(--violet); }
+  .stat .label{ margin-top:4px; font-size:0.78rem; letter-spacing:0.08em; text-transform:uppercase; color: var(--ink-faint); }
+  @media (max-width: 620px){ .stats{ grid-template-columns:1fr; } .stat{ border-right:none; border-bottom:1px solid var(--line);} .stat:last-child{border-bottom:none;} }
+
+  /* ============ SECTION SHELL ============ */
+  section{ padding: 100px 0; position:relative; }
+  .section-head{ margin-bottom: 54px; max-width: 640px; }
+  .section-tag{ font-family: var(--mono); font-size:0.72rem; letter-spacing:0.22em; text-transform:uppercase; color: var(--violet); }
+  h2.section-title{
+    font-family: var(--disp); font-weight:700; text-transform:uppercase; font-size: clamp(1.8rem, 3.4vw, 2.6rem);
+    margin-top: 12px; letter-spacing:0.01em;
+  }
+  .section-desc{ margin-top: 14px; color: var(--ink-dim); }
+
+  .roblox-note{
+    margin-top: 46px; padding: 22px 26px; border: 1px dashed var(--line-strong); border-radius: var(--radius);
+    color: var(--ink-dim); font-size: 0.95rem; background: rgba(139,92,246,0.04);
+  }
+  .roblox-note b{ color: var(--ink); }
+
+  /* ============ ID CARD (signature element) ============ */
+  .id-card{
+    position: relative; background: linear-gradient(180deg, var(--surface), var(--surface-2));
+    border: 1px solid var(--line); border-radius: 6px; padding: 26px 24px 22px;
+    overflow:hidden;
+  }
+  .id-card::before{
+    content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background: var(--violet);
+  }
+  .id-card .id-top{ display:flex; justify-content:space-between; align-items:flex-start; gap: 14px; }
+  .id-card .id-num{ font-family: var(--mono); font-size: 0.68rem; letter-spacing:0.1em; color: var(--ink-faint); }
+  .id-card .id-name{ margin-top: 20px; font-family: var(--disp); font-weight:700; font-size:1.4rem; letter-spacing:0.02em; }
+  .id-card .id-rank{
+    margin-top: 6px; display:inline-block; font-family: var(--mono); font-size: 0.72rem; letter-spacing:0.08em;
+    color: var(--violet); text-transform: uppercase; padding: 3px 10px; border:1px solid rgba(139,92,246,0.35); border-radius: 20px;
+  }
+  .id-card .id-desc{ margin-top: 14px; font-size: 0.9rem; color: var(--ink-dim); }
+  .id-card .id-foot{
+    margin-top: 20px; padding-top: 14px; border-top: 1px dashed var(--line); display:flex; justify-content:space-between;
+    font-family: var(--mono); font-size:0.65rem; letter-spacing:0.06em; color: var(--ink-faint); text-transform: uppercase;
+  }
+
+  .lead-grid{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  @media (max-width: 700px){ .lead-grid{ grid-template-columns: 1fr; } }
+
+  .staff-strip{
+    margin-top: 30px; display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+  }
+  @media (max-width: 760px){ .staff-strip{ grid-template-columns: 1fr; } }
+  .staff-pill{
+    display:flex; align-items:center; gap: 14px; padding: 16px 18px; background: var(--surface);
+    border: 1px solid var(--line); border-radius: var(--radius);
+  }
+  .staff-pill .dot{ width:8px; height:8px; border-radius:50%; background: var(--violet); box-shadow: 0 0 8px var(--violet); flex:none; }
+  .staff-pill .who{ font-family:var(--disp); font-weight:600; letter-spacing:0.02em; }
+  .staff-pill .role{ font-size:0.74rem; color: var(--ink-faint); letter-spacing:0.04em; text-transform:uppercase; }
+  .staff-note{ margin-top: 16px; font-size: 0.86rem; color: var(--ink-dim); }
+
+  /* ============ FACTIONS ============ */
+  .faction-grid{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  @media (max-width: 980px){ .faction-grid{ grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px){ .faction-grid{ grid-template-columns: 1fr; } }
+
+  .faction-card{
+    --fc: var(--violet);
+    position:relative; text-align:left; cursor:pointer; border-radius: 6px; padding: 24px 20px 22px;
+    background: linear-gradient(160deg, var(--surface) 0%, var(--bg-2) 130%);
+    border: 1px solid var(--line); color: inherit; font-family: inherit;
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+    display:flex; flex-direction:column; min-height: 240px;
+  }
+  .faction-card:hover, .faction-card:focus-visible{
+    border-color: var(--fc); background: linear-gradient(160deg, var(--surface-2) 0%, var(--bg-2) 130%);
+  }
+  .faction-card:focus-visible{ outline: 2px solid var(--fc); outline-offset: 3px; }
+  .faction-card .fc-code{
+    font-family: var(--mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--fc); text-transform: uppercase;
+  }
+  .faction-card .fc-name{
+    margin-top: 12px; font-family: var(--disp); font-weight:700; font-size: 1.28rem; text-transform:uppercase; line-height:1.15;
+  }
+  .faction-card .fc-desc{ margin-top: 12px; font-size: 0.86rem; color: var(--ink-dim); flex:1; }
+  .faction-card .fc-cta{
+    margin-top: 18px; font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--fc); display:flex; align-items:center; gap:8px;
+  }
+  .faction-card .fc-cta svg{ width:12px; height:12px; transition: transform .2s; }
+  .faction-card:hover .fc-cta svg{ transform: translateX(4px); }
+  .faction-card[data-faction="orfk"]{ --fc: var(--blue); }
+  .faction-card[data-faction="omsz"]{ --fc: var(--red); }
+  .faction-card[data-faction="kme"]{ --fc: var(--violet); }
+  .faction-card[data-faction="illegal"]{ --fc: var(--amber); }
+
+  /* ============ MODAL / DOSSIER FORM ============ */
+  .modal-overlay{
+    position: fixed; inset:0; background: rgba(6,4,12,0.78); backdrop-filter: blur(6px);
+    display:none; align-items:flex-start; justify-content:center; z-index: 100; padding: 40px 18px; overflow-y:auto;
+  }
+  .modal-overlay.open{ display:flex; }
+
+  .modal{
+    width: 100%; max-width: 640px; background: linear-gradient(180deg, var(--surface), var(--bg-2));
+    border: 1px solid var(--line-strong); border-radius: 8px; position:relative; margin: 20px 0 60px;
+    box-shadow: 0 40px 90px -30px rgba(0,0,0,0.7);
+  }
+  .modal-top{
+    display:flex; justify-content:space-between; align-items:center; padding: 22px 26px; border-bottom: 1px solid var(--line);
+  }
+  .modal-top .m-eyebrow{ font-family: var(--mono); font-size:0.68rem; letter-spacing:0.16em; color: var(--fc, var(--violet)); text-transform:uppercase; }
+  .modal-top h3{ font-family: var(--disp); font-size:1.5rem; text-transform:uppercase; margin-top:4px; }
+  .m-close{
+    background:none; border:1px solid var(--line-strong); color: var(--ink-dim); width:34px; height:34px; border-radius:50%;
+    cursor:pointer; font-size:1.1rem; line-height:1; display:flex; align-items:center; justify-content:center; transition: all .2s;
+  }
+  .m-close:hover{ border-color: var(--violet); color: var(--violet); }
+
+  form.dossier{ padding: 26px; display:flex; flex-direction:column; gap: 18px; }
+  .field{ display:flex; flex-direction:column; gap: 8px; }
+  .field label{
+    font-family: var(--mono); font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint);
+  }
+  .field input, .field textarea{
+    background: rgba(255,255,255,0.02); border: 1px solid var(--line-strong); border-radius: 4px; color: var(--ink);
+    padding: 12px 14px; font-family: var(--body); font-size: 0.94rem; resize: vertical; transition: border-color .2s, background .2s;
+  }
+  .field input:focus, .field textarea:focus{ outline:none; border-color: var(--violet); background: rgba(139,92,246,0.05); }
+  .field-row{ display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 520px){ .field-row{ grid-template-columns: 1fr; } }
+
+  .divider-label{
+    margin-top: 4px; display:flex; align-items:center; gap: 12px; color: var(--ink-faint); font-family: var(--mono);
+    font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  .divider-label::before, .divider-label::after{ content:''; flex:1; height:1px; background: var(--line); }
+
+  .bio-box textarea{ min-height: 190px; }
+
+  .hp{ position:absolute; left:-9999px; opacity:0; }
+
+  .submit-row{ display:flex; align-items:center; gap:16px; margin-top: 6px; }
+  .submit-msg{ font-size: 0.84rem; color: var(--ink-faint); }
+  .submit-msg.ok{ color: #34d399; }
+  .submit-msg.err{ color: var(--red); }
+
+  .btn[disabled]{ opacity:0.55; cursor:not-allowed; transform:none !important; }
+
+  /* ============ FOOTER ============ */
+  footer{ border-top: 1px solid var(--line); padding: 46px 0 34px; }
+  .foot-inner{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap: 16px; }
+  .foot-brand{ font-family: var(--disp); font-weight:700; letter-spacing:0.1em; color: var(--ink-dim); font-size:0.9rem; }
+  .foot-credit{ font-size: 0.76rem; color: var(--ink-faint); letter-spacing: 0.02em; }
+  .foot-credit a{ color: var(--ink-dim); text-decoration: none; border-bottom: 1px dotted var(--ink-faint); }
+  .foot-credit a:hover{ color: var(--violet); border-color: var(--violet); }
+
+</style>
+</head>
+<body>
+
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="brand"><span class="brand-mark">/</span>SZABADLIGET</div>
+    <nav class="links">
+      <a href="#bemutatkozas">Bemutatkozás</a>
+      <a href="#vezetoseg">Vezetőség</a>
+      <a href="#frakciok">Jelentkezés</a>
+    </nav>
+    <a href="#frakciok" class="btn btn-primary" style="padding:10px 20px; font-size:0.76rem;">Jelentkezz</a>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ HERO / BEMUTATKOZÁS ============ -->
+  <section id="bemutatkozas" class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Üdvözlünk a közösségünkben</div>
+      <h1 class="title">Egy közösség, <span class="accent">amely folyamatosan fejlődik</span></h1>
+      <p class="lede">
+        Már több mint 2 éve építjük és fejlesztjük szerverünket, hogy egy barátságos, aktív és minőségi
+        közösséget hozzunk létre. Nem csupán egy Discord szervert építünk — hanem egy olyan helyet, ahol
+        mindenki jól érezheti magát, új barátokat szerezhet, és részese lehet egy folyamatosan fejlődő
+        közösségnek.
+      </p>
+      <div class="hero-cta">
+        <a href="#frakciok" class="btn btn-primary">Frakció pályázása</a>
+        <a href="#vezetoseg" class="btn btn-ghost">Ismerd meg a csapatot</a>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="num">300<span>+</span></div><div class="label">Aktív tag</div></div>
+        <div class="stat"><div class="num">200<span>+</span></div><div class="label">Partnerség</div></div>
+        <div class="stat"><div class="num">2<span>+</span></div><div class="label">Év folyamatos fejlődés</div></div>
+      </div>
+
+      <div class="roblox-note">
+        <b>Roblox Roleplay projekt</b> — a Discord közösségünk mellett folyamatosan dolgozunk saját
+        Roblox Roleplay játékunkon is, hogy a lehető legjobb játékélményt nyújtsuk minden tagunknak.
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VEZETŐSÉG / STAFF ============ -->
+  <section id="vezetoseg">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-tag">Ki áll a szerver mögött</div>
+        <h2 class="section-title">Vezetőség &amp; Staff</h2>
+        <p class="section-desc">Egy összetartó és segítőkész csapat dolgozik nap mint nap azért, hogy a szerver rendezett, biztonságos és élvezetes legyen minden tag számára.</p>
+      </div>
+
+      <div class="lead-grid">
+        <div class="id-card">
+          <div class="id-top">
+            <div class="id-num">SZL / VEZ / 001</div>
+          </div>
+          <div class="id-name">Kagyló</div>
+          <span class="id-rank">Tulajdonos</span>
+          <p class="id-desc">A Discord szerver tulajdonosa, aki a szerver működéséért és a kisebb Roblox-fejlesztésekért felel. Mindig azon dolgozik, hogy a közösség számára a lehető legjobb élményt biztosítsa.</p>
+          <div class="id-foot"><span>Discord</span><span>Owner</span></div>
+        </div>
+
+        <div class="id-card">
+          <div class="id-top">
+            <div class="id-num">SZL / VEZ / 002</div>
+          </div>
+          <div class="id-name">Nexon</div>
+          <span class="id-rank">Altulajdonos</span>
+          <p class="id-desc">A Roblox Roleplay játék vezető fejlesztője, emellett a Discord szerver irányításában és fejlesztésében is kiemelt szerepet vállal.</p>
+          <div class="id-foot"><span>Discord</span><span>Co-Owner</span></div>
+        </div>
+      </div>
+
+      <div class="section-head" style="margin-top:60px; margin-bottom:0;">
+        <div class="section-tag">Discord staff</div>
+      </div>
+      <div class="staff-strip">
+        <div class="staff-pill"><span class="dot"></span><div><div class="who">Gio</div><div class="role">Staff</div></div></div>
+        <div class="staff-pill"><span class="dot"></span><div><div class="who">mr.chad</div><div class="role">Discord fejlesztő</div></div></div>
+        <div class="staff-pill"><span class="dot"></span><div><div class="who">bbpezsgoo</div><div class="role">Hivatalos fordító</div></div></div>
+      </div>
+      <p class="staff-note">Kiemelt staffok — a szerver fejlődéséhez iszonyatos mértékben hozzájárultak.</p>
+    </div>
+  </section>
+
+  <!-- ============ FRAKCIÓK / JELENTKEZÉS ============ -->
+  <section id="frakciok">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="section-tag">Csatlakozz egy frakcióhoz</div>
+        <h2 class="section-title">Frakció pályázás</h2>
+        <p class="section-desc">Válaszd ki, melyik frakcióban képzeled el magad, és töltsd ki a jelentkezési lapot. A pályázatod egyenesen a stáb elé kerül.</p>
+      </div>
+
+      <div class="faction-grid">
+        <button class="faction-card" data-faction="orfk" data-label="ORFK — Rendőrség">
+          <span class="fc-code">01 · Rend</span>
+          <span class="fc-name">ORFK<br>Rendőrség</span>
+          <span class="fc-desc">Tartsd fenn a rendet, intézkedj a helyszínen, és képviseld a törvényt Szabadligeten.</span>
+          <span class="fc-cta">Jelentkezem <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+
+        <button class="faction-card" data-faction="omsz" data-label="OMSZ — Mentő">
+          <span class="fc-code">02 · Élet</span>
+          <span class="fc-name">OMSZ<br>Mentő</span>
+          <span class="fc-desc">Elsőként érkezz a helyszínre, láss el sérülteket, és ments életeket éles helyzetekben.</span>
+          <span class="fc-cta">Jelentkezem <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+
+        <button class="faction-card" data-faction="kme" data-label="KME — Különleges Műveleti Egység">
+          <span class="fc-code">03 · Elit</span>
+          <span class="fc-name">KME<br>Külön. Műv. Egység</span>
+          <span class="fc-desc">A legnehezebb helyzetekre képzett, szűk létszámú egység — magas elvárásokkal és szoros csapatmunkával.</span>
+          <span class="fc-cta">Jelentkezem <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+
+        <button class="faction-card" data-faction="illegal" data-label="Illegál">
+          <span class="fc-code">04 · Utca</span>
+          <span class="fc-name">Illegál</span>
+          <span class="fc-desc">A törvény árnyékában mozogsz — saját szabályok, saját kockázat, saját történet.</span>
+          <span class="fc-cta">Jelentkezem <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <div class="foot-brand">SZABADLIGET</div>
+    <div class="foot-credit">Weboldal készítette: <a href="#" onclick="return false;">Vertex Develop</a></div>
+  </div>
+</footer>
+
+<!-- ============ MODAL ============ -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalBox">
+    <div class="modal-top">
+      <div>
+        <div class="m-eyebrow" id="mEyebrow">Jelentkezési lap</div>
+        <h3 id="mTitle">Frakció</h3>
+      </div>
+      <button class="m-close" id="mClose" aria-label="Bezárás">&times;</button>
+    </div>
+
+    <form class="dossier" id="dossierForm">
+      <!-- honeypot -->
+      <input type="text" name="website" class="hp" tabindex="-1" autocomplete="off">
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f_roblox">Roblox név</label>
+          <input id="f_roblox" name="roblox" type="text" required maxlength="60" placeholder="pl. SzabadligetiPolgar">
+        </div>
+        <div class="field">
+          <label for="f_discord">Discord név</label>
+          <input id="f_discord" name="discord" type="text" required maxlength="60" placeholder="pl. felhasznalo">
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="f_kor">Életév</label>
+          <input id="f_kor" name="kor" type="number" min="10" max="99" required placeholder="pl. 17">
+        </div>
+        <div class="field">
+          <label for="f_ota">Mióta RP-zel</label>
+          <input id="f_ota" name="ota" type="text" required maxlength="80" placeholder="pl. 1,5 éve">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f_oc">Írj magadról OC-ban</label>
+        <textarea id="f_oc" name="oc" required rows="4" placeholder="Mutasd be a karaktered saját szavaival..."></textarea>
+      </div>
+
+      <div class="field">
+        <label for="f_miert">Miért akarod ezt a munkát</label>
+        <textarea id="f_miert" name="miert" required rows="4" placeholder="Mi motivál, hogy pont ezt a frakciót válaszd?"></textarea>
+      </div>
+
+      <div class="divider-label">vagy írd le egyben</div>
+
+      <div class="field bio-box">
+        <label for="f_bio">Bemutatkozás / önéletrajz</label>
+        <textarea id="f_bio" name="bio" rows="7" placeholder="Ha szívesebben írnál egy összefüggő, önéletrajz-szerű bemutatkozást a fenti pontok helyett vagy mellett, itt megteheted."></textarea>
+      </div>
+
+      <div class="submit-row">
+        <button type="submit" class="btn btn-primary" id="submitBtn">Jelentkezés beküldése</button>
+        <span class="submit-msg" id="submitMsg"></span>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function(){
+
+  // ---------------------------------------------------------------
+  // Ide kell majd bemásolni a Discord webhook URL-t, miután
+  // létrehoztad a szerveren (Csatorna beállítások > Integrációk > Webhookok).
+  // ---------------------------------------------------------------
+  const WEBHOOK_URL = "IDE_MASOLD_A_DISCORD_WEBHOOK_URL_T";
+
+  const FACTIONS = {
+    orfk:    { label: "ORFK — Rendőrség",                 color: 0x3d8bfd },
+    omsz:    { label: "OMSZ — Mentő",                     color: 0xef4444 },
+    kme:     { label: "KME — Különleges Műveleti Egység", color: 0x8b5cf6 },
+    illegal: { label: "Illegál",                          color: 0xd4a256 }
+  };
+
+  const overlay   = document.getElementById('modalOverlay');
+  const modalBox  = document.getElementById('modalBox');
+  const mTitle    = document.getElementById('mTitle');
+  const mEyebrow  = document.getElementById('mEyebrow');
+  const closeBtn  = document.getElementById('mClose');
+  const form      = document.getElementById('dossierForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const submitMsg = document.getElementById('submitMsg');
+
+  let currentFaction = null;
+
+  function openModal(key){
+    currentFaction = key;
+    const f = FACTIONS[key];
+    mEyebrow.textContent = 'Jelentkezési lap';
+    mTitle.textContent = f.label;
+    modalBox.style.setProperty('--fc', '#' + f.color.toString(16).padStart(6,'0'));
+    submitMsg.textContent = '';
+    submitMsg.className = 'submit-msg';
+    form.reset();
+    overlay.classList.add('open');
+    document.body.style.overflow = 'hidden';
+    const firstField = document.getElementById('f_roblox');
+    if(firstField) setTimeout(()=>firstField.focus(), 50);
+  }
+
+  function closeModal(){
+    overlay.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.querySelectorAll('.faction-card').forEach(card=>{
+    card.addEventListener('click', ()=> openModal(card.dataset.faction));
+  });
+
+  closeBtn.addEventListener('click', closeModal);
+  overlay.addEventListener('click', (e)=>{ if(e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape' && overlay.classList.contains('open')) closeModal(); });
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+
+    // honeypot check — ha ki van töltve, feltehetően bot küldte
+    if(form.website.value.trim() !== ''){
+      return;
+    }
+
+    if(!currentFaction){ return; }
+    const f = FACTIONS[currentFaction];
+
+    const data = {
+      roblox: form.roblox.value.trim(),
+      discord: form.discord.value.trim(),
+      kor: form.kor.value.trim(),
+      ota: form.ota.value.trim(),
+      oc: form.oc.value.trim(),
+      miert: form.miert.value.trim(),
+      bio: form.bio.value.trim()
+    };
+
+    if(!data.roblox || !data.discord || !data.kor || !data.ota || !data.oc || !data.miert){
+      submitMsg.textContent = 'Kérjük, tölts ki minden mezőt.';
+      submitMsg.className = 'submit-msg err';
+      return;
+    }
+
+    if(WEBHOOK_URL.indexOf('IDE_MASOLD') !== -1){
+      submitMsg.textContent = 'A jelentkezési rendszer még nincs bekötve. Szólj a stábnak.';
+      submitMsg.className = 'submit-msg err';
+      return;
+    }
+
+    submitBtn.disabled = true;
+    submitMsg.textContent = 'Küldés folyamatban...';
+    submitMsg.className = 'submit-msg';
+
+    const fields = [
+      { name: 'Roblox név', value: data.roblox, inline: true },
+      { name: 'Discord név', value: data.discord, inline: true },
+      { name: 'Életév', value: data.kor, inline: true },
+      { name: 'Mióta RP-zik', value: data.ota, inline: true },
+      { name: 'OC bemutatkozás', value: data.oc.slice(0, 1000) },
+      { name: 'Miért ezt a munkát', value: data.miert.slice(0, 1000) }
+    ];
+
+    if(data.bio){
+      fields.push({ name: 'Önéletrajz', value: data.bio.slice(0, 1000) });
+    }
+
+    const payload = {
+      embeds: [{
+        title: 'Új frakció jelentkezés — ' + f.label,
+        color: f.color,
+        fields: fields,
+        timestamp: new Date().toISOString(),
+        footer: { text: 'Szabadliget · Jelentkezési rendszer' }
+      }]
+    };
+
+    try{
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if(res.ok){
+        submitMsg.textContent = 'Jelentkezésed elküldve! Hamarosan jelentkezik a stáb.';
+        submitMsg.className = 'submit-msg ok';
+        form.reset();
+        setTimeout(closeModal, 1800);
+      } else {
+        submitMsg.textContent = 'Hiba történt a küldés közben. Próbáld újra kicsit később.';
+        submitMsg.className = 'submit-msg err';
+      }
+    } catch(err){
+      submitMsg.textContent = 'Nem sikerült elküldeni. Ellenőrizd az internetkapcsolatot.';
+      submitMsg.className = 'submit-msg err';
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+})();
+</script>
+
+</body>
+</html>
